@@ -1,0 +1,30 @@
+id: channel-offset
+title: "Поправка по эталонным положениям"
+sandbox: python-browser
+difficulty: 2
+statement: |
+  **Напишите функцию `channel_offset(measured, predicted)`.**
+
+  Верните медиану разностей measured[i] - predicted[i]. Два списка одинаковой ненулевой длины, значения выражены в одинаковых единицах.
+starter: |
+  def channel_offset(measured, predicted):
+      pass
+solution: |
+  def channel_offset(measured, predicted):
+      from statistics import median
+      return median(actual - expected for actual, expected in zip(measured, predicted))
+tests:
+  function: channel_offset
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [[67,8,-52],[60,0,-60]]
+      expect: 8
+    - name: Граничный случай
+      args: [[3,5],[4,2]]
+      expect: 1
+    - name: Дополнительный пример
+      args: [[1.5],[3]]
+      expect: -1.5
+      hidden: true

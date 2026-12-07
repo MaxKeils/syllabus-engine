@@ -1,0 +1,31 @@
+id: phase-bin
+title: "Фаза задержанного сигнала"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `phase_bin(k, delay, size)`.**
+
+  Верните главную фазу взаимного спектра Xi·conj(Xj) в радианах на бине k для задержки d. Интервал [−π, π).
+starter: |
+  def phase_bin(k, delay, size):
+      pass
+solution: |
+  def phase_bin(k, delay, size):
+      from math import pi
+      phase = -2 * pi * k * delay / size
+      return (phase + pi) % (2 * pi) - pi
+tests:
+  function: phase_bin
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [1,2,8]
+      expect: -1.5707963267948966
+    - name: Другой вход
+      args: [3,2,8]
+      expect: 1.5707963267948966
+    - name: Дополнительная проверка
+      args: [2,2,8]
+      expect: -3.141592653589793
+      hidden: true

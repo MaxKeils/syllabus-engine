@@ -1,0 +1,33 @@
+id: solve-axis-mirror
+title: "Оценка по двум ортогональным базам"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `solve_axis_mirror(bx, by, dx, dy)`.**
+
+  Верните азимут [0,360). Учитывайте знак. bx и by — ненулевые длины горизонтальной и вертикальной баз, dx и dy — разности пути со знаком. Если вектор нулевой, верните None.
+starter: |
+  def solve_axis_mirror(bx, by, dx, dy):
+      pass
+solution: |
+  def solve_axis_mirror(bx, by, dx, dy):
+      from math import atan2, degrees
+      x, y = dx / bx, dy / by
+      if x == 0 and y == 0:
+          return None
+      return degrees(atan2(y, x)) % 360
+tests:
+  function: solve_axis_mirror
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [0.06,0.08,0.036,0.064]
+      expect: 53.13010235415598
+    - name: Другой вход
+      args: [0.06,0.08,0,-0.08]
+      expect: 270
+    - name: Дополнительная проверка
+      args: [0.06,0.06,0,0]
+      expect: null
+      hidden: true

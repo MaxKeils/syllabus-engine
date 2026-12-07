@@ -1,0 +1,32 @@
+id: linear-sample
+title: "Дробный отсчёт"
+sandbox: python-browser
+difficulty: 2
+statement: |
+  **Напишите функцию `linear_sample(samples, index)`.**
+
+  Верните значение в дробной позиции посредством линейной интерполяции. Массив содержит хотя бы один элемент, позиция лежит от 0 до последнего индекса включительно.
+starter: |
+  def linear_sample(samples, index):
+      pass
+solution: |
+  def linear_sample(samples, index):
+      low = int(index)
+      high = min(low + 1, len(samples) - 1)
+      weight = index - low
+      return (1 - weight) * samples[low] + weight * samples[high]
+tests:
+  function: linear_sample
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [[0,4,12],1.25]
+      expect: 6
+    - name: Граничный случай
+      args: [[1,2,3],2]
+      expect: 3
+    - name: Дополнительный пример
+      args: [[5],0]
+      expect: 5
+      hidden: true

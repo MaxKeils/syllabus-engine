@@ -1,0 +1,29 @@
+id: noise-rms
+title: "Шум для заданного SNR"
+sandbox: python-browser
+difficulty: 1
+statement: |
+  **Напишите функцию `noise_rms(signal_rms, snr_db)`.**
+
+  Верните среднеквадратичный уровень шума для положительного уровня сигнала и заданного SNR в децибелах.
+starter: |
+  def noise_rms(signal_rms, snr_db):
+      pass
+solution: |
+  def noise_rms(signal_rms, snr_db):
+      return signal_rms * 10 ** (-snr_db / 20)
+tests:
+  function: noise_rms
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [0.5,20]
+      expect: 0.05
+    - name: Граничный случай
+      args: [1,0]
+      expect: 1
+    - name: Дополнительный пример
+      args: [0.2,-20]
+      expect: 2
+      hidden: true

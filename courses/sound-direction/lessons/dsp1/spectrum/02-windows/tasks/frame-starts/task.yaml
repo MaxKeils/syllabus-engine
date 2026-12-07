@@ -1,0 +1,32 @@
+id: frame-starts
+title: "Начала полных кадров"
+sandbox: python-browser
+difficulty: 1
+statement: |
+  **Напишите функцию `frame_starts(length, frame, hop)`.**
+
+  Верните индексы начал полных кадров. Используйте длину записи, положительные длину кадра и шаг. Не достраивайте последний неполный кадр.
+starter: |
+  def frame_starts(length, frame, hop):
+      pass
+solution: |
+  def frame_starts(length, frame, hop):
+      return list(range(0, length - frame + 1, hop))
+tests:
+  function: frame_starts
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [2048,1024,512]
+      expect: [0,512,1024]
+    - name: Граничный случай
+      args: [1000,1024,512]
+      expect: []
+    - name: Дополнительный пример
+      args: [10,4,3]
+      expect: [0,3,6]
+    - name: Дополнительная проверка
+      args: [8,8,2]
+      expect: [0]
+      hidden: true

@@ -1,0 +1,43 @@
+title: "Дискретизация и многоканальный PCM"
+pass: 0.8
+minutes: 20
+questions:
+- id: transfer-1
+  type: multi
+  q: "Перед записью на 16 кГц одновременно звучат 6 и 10 кГц. По одному FFT после записи виден пик на 6 кГц. Что следует из условия?"
+  options: ["10 кГц может отразиться на 6 кГц","По файлу можно надёжно разделить эти два вклада","Аналоговый фильтр перед АЦП помогает разделению до записи","Увеличение FFT восстановит 10 кГц"]
+  answer: [0,2]
+  explain: "10 и 6 кГц могут давать одинаковую наблюдаемую частоту. Фильтр должен ослабить 10 кГц до АЦП."
+- id: transfer-2
+  type: single
+  q: "Файл хранит 240 кадров PCM24 на 4 канала. Сколько байт занимает аудио без заголовка?"
+  options: ["2880","960","1920","3840"]
+  answer: 0
+  explain: "В кадре четыре дорожки по три байта."
+- id: apply
+  type: code
+  q: "Верните [целые_кадры, байты_хвоста] для неполного потока PCM. Реализуйте `frame_bounds(data_bytes, channels, sample_bytes)`."
+  starter: |
+    def frame_bounds(data_bytes, channels, sample_bytes):
+        return [0, 0]
+  solution: |
+    def frame_bounds(data_bytes, channels, sample_bytes):
+        return list(divmod(data_bytes, channels * sample_bytes))
+  tests:
+    function: frame_bounds
+    calls:
+    - name: Контрольный пример
+      args: [15,2,3]
+      expect: [2,3]
+    - name: Другой набор данных 1
+      hidden: true
+      args: [24,4,2]
+      expect: [3,0]
+    - name: Другой набор данных 2
+      hidden: true
+      args: [0,3,2]
+      expect: [0,0]
+    - name: Другой набор данных 3
+      hidden: true
+      args: [7,3,2]
+      expect: [1,1]

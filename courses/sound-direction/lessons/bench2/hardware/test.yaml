@@ -1,0 +1,53 @@
+title: "Захват, дрейф и критерии испытаний"
+pass: 0.8
+minutes: 20
+questions:
+- id: transfer-1
+  type: multi
+  q: "Входное устройство сообщило overflow. Какие действия защищают временную привязку?"
+  options: ["Отметить разрыв в журнале","Сбросить перекрытие через разрыв","Продолжить склеивать окно без отметки","Отдельно сверить частоту разрывов с допуском"]
+  answer: [0,1,3]
+  explain: "Окно через разрыв нарушает физическую непрерывность. Сам разрыв остаётся измерением качества."
+- id: transfer-2
+  type: single
+  q: "Перед началом серии один канал постоянно запаздывает на 10 мкс. Через 30 с он запаздывает на 40 мкс. Что измерено относительно опоры?"
+  options: ["Постоянное смещение и приблизительно 1 ppm дрейфа","Только смещение 10 мкс","Приблизительно 30 ppm дрейфа","Смена скорости звука"]
+  answer: 0
+  explain: "Позднее накопилось 30 мкс за 30 с, то есть 1 мкс/с."
+- id: apply
+  type: code
+  q: "Блоки заданы парами [начало, длина] по времени. Верните начала полных окон. Внутри непрерывного участка окна стартуют через hop, после разрыва начните заново. Реализуйте `valid_windows(blocks, window, hop)`."
+  starter: |
+    def valid_windows(blocks, window, hop):
+        return []
+  solution: |
+    def valid_windows(blocks, window, hop):
+        starts = []
+        end = None
+        next_start = 0
+        for first, length in blocks:
+            if first != end:
+                next_start = first
+            end = first + length
+            while next_start + window <= end:
+                starts.append(next_start)
+                next_start += hop
+        return starts
+  tests:
+    function: valid_windows
+    calls:
+    - name: Контрольный пример
+      args: [[[0,4],[4,4],[10,6]],4,2]
+      expect: [0,2,4,10,12]
+    - name: Другой набор данных 1
+      hidden: true
+      args: [[[2,2],[5,2]],3,1]
+      expect: []
+    - name: Другой набор данных 2
+      hidden: true
+      args: [[[0,7]],3,3]
+      expect: [0,3]
+    - name: Другой набор данных 3
+      hidden: true
+      args: [[],3,1]
+      expect: []

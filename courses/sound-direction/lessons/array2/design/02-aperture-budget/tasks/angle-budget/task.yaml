@@ -1,0 +1,33 @@
+id: angle-budget
+title: "Погрешность по одной базе"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `angle_budget(length, angle_deg, sigma_us, speed)`.**
+
+  Для малой ошибки верните модуль оценки погрешности в градусах. Если |sin θ| < 1e−9, верните None. База в метрах, ошибка лага в микросекундах.
+starter: |
+  def angle_budget(length, angle_deg, sigma_us, speed):
+      pass
+solution: |
+  def angle_budget(length, angle_deg, sigma_us, speed):
+      from math import sin, radians, degrees
+      factor = abs(sin(radians(angle_deg)))
+      if factor < 1e-9:
+          return None
+      return degrees(speed * abs(sigma_us) * 1e-6 / (length * factor))
+tests:
+  function: angle_budget
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [0.06,90,5,343]
+      expect: 1.6377043644156033
+    - name: Другой вход
+      args: [0.06,180,5,343]
+      expect: null
+    - name: Дополнительная проверка
+      args: [0.12,30,5,343]
+      expect: 1.6377043644156033
+      hidden: true

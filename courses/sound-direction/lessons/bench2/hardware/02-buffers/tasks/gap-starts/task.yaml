@@ -1,0 +1,35 @@
+id: gap-starts
+title: "Непрерывность входных блоков"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `gap_starts(blocks)`.**
+
+  Верните список первых индексов блоков, у которых first отличается от ожидаемого next. Каждый блок [first, length], в первом блоке разрыв не отмечается.
+starter: |
+  def gap_starts(blocks):
+      pass
+solution: |
+  def gap_starts(blocks):
+      gaps = []
+      previous_end = None
+      for first, count in blocks:
+          if previous_end is not None and first != previous_end:
+              gaps.append(first)
+          previous_end = first + count
+      return gaps
+tests:
+  function: gap_starts
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [[[0,512],[512,512],[1536,512],[2048,512]]]
+      expect: [1536]
+    - name: Другой вход
+      args: [[[3,2],[5,7]]]
+      expect: []
+    - name: Дополнительная проверка
+      args: [[[10,5],[12,4]]]
+      expect: [12]
+      hidden: true

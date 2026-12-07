@@ -1,0 +1,29 @@
+id: capture-budget
+title: "Такт и полезный поток"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `capture_budget(rate, slots, slot_bits, channels, sample_bytes)`.**
+
+  Верните список [частота битового такта в Гц, полезный поток в байт/с]. В слоте slot_bits, данных sample_bytes на канал. channels <= slots, все параметры целые.
+starter: |
+  def capture_budget(rate, slots, slot_bits, channels, sample_bytes):
+      pass
+solution: |
+  def capture_budget(rate, slots, slot_bits, channels, sample_bytes):
+      return [rate*slots*slot_bits, rate*channels*sample_bytes]
+tests:
+  function: capture_budget
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [48000,8,32,6,2]
+      expect: [12288000,576000]
+    - name: Другой вход
+      args: [16000,16,32,9,2]
+      expect: [8192000,288000]
+    - name: Дополнительная проверка
+      args: [16000,2,16,2,2]
+      expect: [512000,64000]
+      hidden: true

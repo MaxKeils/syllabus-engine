@@ -1,0 +1,30 @@
+id: tdoa
+title: "Точная задержка двух каналов"
+sandbox: python-browser
+difficulty: 2
+statement: |
+  **Напишите функцию `tdoa(source, first, second, c)`.**
+
+  Источник и микрофоны заданы парами координат в метрах. Верните время прихода к первому каналу минус время прихода ко второму в секундах. Параметр c положительный.
+starter: |
+  def tdoa(source, first, second, c):
+      pass
+solution: |
+  def tdoa(source, first, second, c):
+      from math import dist
+      return (dist(source, first) - dist(source, second)) / c
+tests:
+  function: tdoa
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [[1,0],[-0.03,0],[0.03,0],343]
+      expect: 0.0001749271137026239
+    - name: Граничный случай
+      args: [[-1,0],[-0.03,0],[0.03,0],343]
+      expect: -0.0001749271137026239
+    - name: Дополнительный пример
+      args: [[0,2],[-1,0],[1,0],343]
+      expect: 0
+      hidden: true

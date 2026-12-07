@@ -1,0 +1,43 @@
+title: "Время прихода и наблюдаемость"
+pass: 0.8
+minutes: 20
+questions:
+- id: transfer-1
+  type: multi
+  q: "У двух датчиков на оси x пик корреляции соответствует нулевому лагу в дальней зоне. При каких азимутах возможен такой пик?"
+  options: ["90°","270°","0°","180°"]
+  answer: [0,1]
+  explain: "Обе перпендикулярные оси дают нулевую проекцию."
+- id: transfer-2
+  type: single
+  q: "Канал i позже j на 80 мкс. Порядок каналов в взаимном спектре поменяли. Где искать согласованный пик?"
+  options: ["−80 мкс","80 мкс","0 мкс","160 мкс"]
+  answer: 0
+  explain: "Смена пары меняет знак разности прихода."
+- id: apply
+  type: code
+  q: "Сохраните с исходным порядком все измеренные лаги, чьи модули не превышают физического ограничения limit. Реализуйте `feasible_lags(lags, limit)`."
+  starter: |
+    def feasible_lags(lags, limit):
+        return lags
+  solution: |
+    def feasible_lags(lags, limit):
+        return [lag for lag in lags if abs(lag) <= limit]
+  tests:
+    function: feasible_lags
+    calls:
+    - name: Контрольный пример
+      args: [[-5,-3,0,3,5],3]
+      expect: [-3,0,3]
+    - name: Другой набор данных 1
+      hidden: true
+      args: [[1,-2],0]
+      expect: []
+    - name: Другой набор данных 2
+      hidden: true
+      args: [[0,1,0],0]
+      expect: [0,0]
+    - name: Другой набор данных 3
+      hidden: true
+      args: [[],3]
+      expect: []

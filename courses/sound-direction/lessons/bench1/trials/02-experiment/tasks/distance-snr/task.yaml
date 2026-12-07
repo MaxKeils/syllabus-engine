@@ -1,0 +1,33 @@
+id: distance-snr
+title: "SNR при фиксированном шуме"
+sandbox: python-browser
+difficulty: 2
+statement: |
+  **Напишите функцию `distance_snr(snr_at_one, distance)`.**
+
+  При номинальном SNR snr_at_one на 1 м рассчитайте SNR для положительной дальности distance при ослаблении амплитуды 1/R и постоянном RMS шума.
+starter: |
+  def distance_snr(snr_at_one, distance):
+      pass
+solution: |
+  def distance_snr(snr_at_one, distance):
+      from math import log10
+      return snr_at_one - 20 * log10(distance)
+tests:
+  function: distance_snr
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [10,1]
+      expect: 10
+    - name: Граничный случай
+      args: [10,10]
+      expect: -10
+    - name: Дополнительный пример
+      args: [0,0.1]
+      expect: 20
+    - name: Дополнительная проверка
+      args: [10,2]
+      expect: 3.979400086720376
+      hidden: true

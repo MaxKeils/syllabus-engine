@@ -1,0 +1,32 @@
+id: angular-error
+title: "Ошибка на окружности"
+sandbox: python-browser
+difficulty: 2
+statement: |
+  **Напишите функцию `angular_error(estimate, truth)`.**
+
+  Верните подписанную разность estimate - truth в полуоткрытом диапазоне [-180, 180). Входные углы могут быть за пределами одного оборота.
+starter: |
+  def angular_error(estimate, truth):
+      pass
+solution: |
+  def angular_error(estimate, truth):
+      return (estimate - truth + 180) % 360 - 180
+tests:
+  function: angular_error
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [359,1]
+      expect: -2
+    - name: Граничный случай
+      args: [1,359]
+      expect: 2
+    - name: Дополнительный пример
+      args: [180,0]
+      expect: -180
+    - name: Дополнительная проверка
+      args: [728,5]
+      expect: 3
+      hidden: true

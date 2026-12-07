@@ -1,0 +1,33 @@
+id: alias-hz
+title: "Сложенная частота"
+sandbox: python-browser
+difficulty: 1
+statement: |
+  **Напишите функцию `alias_hz(frequency, sample_rate)`.**
+
+  Для неотрицательной частоты тона и положительной частоты записи верните наблюдаемую частоту в диапазоне от 0 до половины частоты записи.
+starter: |
+  def alias_hz(frequency, sample_rate):
+      pass
+solution: |
+  def alias_hz(frequency, sample_rate):
+      reduced = frequency % sample_rate
+      return min(reduced, sample_rate - reduced)
+tests:
+  function: alias_hz
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [6000,8000]
+      expect: 2000
+    - name: Граничный случай
+      args: [10500,8000]
+      expect: 2500
+    - name: Дополнительный пример
+      args: [16000,8000]
+      expect: 0
+    - name: Дополнительная проверка
+      args: [5500,16000]
+      expect: 5500
+      hidden: true

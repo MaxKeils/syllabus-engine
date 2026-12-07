@@ -1,0 +1,46 @@
+title: "Независимые данные и неопределённость"
+pass: 0.8
+minutes: 20
+questions:
+- id: transfer-1
+  type: multi
+  q: "Есть 300 перекрывающихся окон из трёх записей и результаты двух методов на каждом окне. Как сохранить структуру данных?"
+  options: ["Объединять наблюдения по записи","Сохранять пару результатов при пересэмплировании","Считать 300 окон независимыми","Хранить одинаковые условия и идентификаторы для двух методов"]
+  answer: [0,1,3]
+  explain: "Повторы внутри записи зависимы. Сохраняйте пару методов и исходную единицу наблюдения."
+- id: transfer-2
+  type: single
+  q: "После открытия эталонов нового корпуса изменили порог ради повышения результата. Как теперь проверить итоговую конфигурацию?"
+  options: ["Зафиксировать конфигурацию и измерить на новом отложенном наборе","Считать тот же корпус независимым","Удалить неудачные файлы","Переименовать контрольный CSV"]
+  answer: 0
+  explain: "Порог выбран с использованием этого набора. Требуется новый контроль."
+- id: apply
+  type: code
+  q: "Верните [успехи, активные, ложные, отрицательные]. errors уже содержит модуль ошибки для выданной оценки и None для отказа. При отсутствии источника любая выданная оценка ложная. Реализуйте `outcome_counts(active, errors, tolerance)`."
+  starter: |
+    def outcome_counts(active, errors, tolerance):
+        return [0, 0, 0, 0]
+  solution: |
+    def outcome_counts(active, errors, tolerance):
+        positive = sum(active)
+        good = sum(present and err is not None and err <= tolerance for present, err in zip(active, errors))
+        false = sum(not present and err is not None for present, err in zip(active, errors))
+        return [good, positive, false, len(active) - positive]
+  tests:
+    function: outcome_counts
+    calls:
+    - name: Контрольный пример
+      args: [[true,true,false,false],[10,null,7,null],10]
+      expect: [1,2,1,2]
+    - name: Другой набор данных 1
+      hidden: true
+      args: [[false],[0],0]
+      expect: [0,0,1,1]
+    - name: Другой набор данных 2
+      hidden: true
+      args: [[true,true],[11,0],10]
+      expect: [1,2,0,0]
+    - name: Другой набор данных 3
+      hidden: true
+      args: [[],[],5]
+      expect: [0,0,0,0]

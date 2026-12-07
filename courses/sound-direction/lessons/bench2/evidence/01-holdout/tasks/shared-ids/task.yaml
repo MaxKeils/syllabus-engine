@@ -1,0 +1,29 @@
+id: shared-ids
+title: "Утечка между выборками"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `shared_ids(development, test)`.**
+
+  Получите список идентификаторов записей, которые есть и в отладочной, и в проверочной группе. Верните отсортированные уникальные идентификаторы.
+starter: |
+  def shared_ids(development, test):
+      pass
+solution: |
+  def shared_ids(development, test):
+      return sorted(set(development) & set(test))
+tests:
+  function: shared_ids
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [["r1","r2"],["r2","r3"]]
+      expect: ["r2"]
+    - name: Другой вход
+      args: [["x","x"],["x"]]
+      expect: ["x"]
+    - name: Дополнительная проверка
+      args: [[],["x"]]
+      expect: []
+      hidden: true

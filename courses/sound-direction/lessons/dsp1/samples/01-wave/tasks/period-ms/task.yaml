@@ -1,0 +1,29 @@
+id: period-ms
+title: "Период в миллисекундах"
+sandbox: python-browser
+difficulty: 1
+statement: |
+  **Напишите функцию `period_ms(frequency)`.**
+
+  Посчитайте длительность одного цикла для положительной частоты в герцах. Верните число в миллисекундах.
+starter: |
+  def period_ms(frequency):
+      pass
+solution: |
+  def period_ms(frequency):
+      return 1000 / frequency
+tests:
+  function: period_ms
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [250]
+      expect: 4
+    - name: Граничный случай
+      args: [440]
+      expect: 2.272727272727273
+    - name: Дополнительный пример
+      args: [0.5]
+      expect: 2000
+      hidden: true

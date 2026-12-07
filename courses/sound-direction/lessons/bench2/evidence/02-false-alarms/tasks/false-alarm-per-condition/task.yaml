@@ -1,0 +1,28 @@
+id: false-alarm-per-condition
+title: "Проверка допуска по условиям"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `failing_conditions(conditions, limit)`.**
+
+  Каждая строка содержит название условия, число ложных выдач и число записей без источника. Верните названия условий с наблюдаемой долей строго выше допуска `limit` в исходном порядке. Строки с нулём записей пропустите. Для приёмки такую строку нужно дополнить измерениями.
+starter: |
+  def failing_conditions(conditions, limit):
+      return []
+solution: |
+  def failing_conditions(conditions, limit):
+      return [name for name, false, total in conditions if total and false / total > limit]
+tests:
+  function: failing_conditions
+  no_mutate: true
+  calls:
+    - name: Скрытая общим средним проблема
+      args: [[["independent",0,90],["correlated",2,10]],0.05]
+      expect: ["correlated"]
+    - name: Ровно на границе
+      args: [[["quiet",1,20],["empty",0,0],["fan",2,20]],0.05]
+      expect: ["fan"]
+    - name: Порядок результатов
+      args: [[["second",1,2],["ok",0,2],["first",2,2]],0]
+      expect: ["second","first"]
+      hidden: true

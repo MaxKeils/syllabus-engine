@@ -1,0 +1,43 @@
+title: "Эксперимент и угловая ошибка"
+pass: 0.8
+minutes: 20
+questions:
+- id: transfer-1
+  type: multi
+  q: "Сравнили комнату A при 0 дБ, комнату B при 20 дБ. При втором условии угол точнее. Что корректно дальше?"
+  options: ["Сравнить оба SNR внутри каждой комнаты","Сохранить общий тестовый сигнал и повторы","Приписать весь эффект SNR","Обязательно подобрать порог по этим тестовым данным"]
+  answer: [0,1]
+  explain: "Изменены и комната, и SNR. Их эффекты можно искать в скрещённом плане."
+- id: transfer-2
+  type: single
+  q: "Метод выдал 4 оценки из 10 положительных серий. Все четыре в пределах допуска. Какова доля успехов среди всех положительных серий?"
+  options: ["40%","100%","60%","4%"]
+  answer: 0
+  explain: "Отказы входят в знаменатель доли успехов."
+- id: apply
+  type: code
+  q: "Для каждой выданной оценки верните знаковую круговую ошибку в [−180,180). Для отказа (None) сохраните None. Массивы одинаковой длины. Реализуйте `signed_errors(predictions, truths)`."
+  starter: |
+    def signed_errors(predictions, truths):
+        return []
+  solution: |
+    def signed_errors(predictions, truths):
+        return [None if estimate is None else (estimate - truth + 180) % 360 - 180 for estimate, truth in zip(predictions, truths)]
+  tests:
+    function: signed_errors
+    calls:
+    - name: Контрольный пример
+      args: [[1,359,null],[359,1,45]]
+      expect: [2,-2,null]
+    - name: Другой набор данных 1
+      hidden: true
+      args: [[180,0],[0,180]]
+      expect: [-180,-180]
+    - name: Другой набор данных 2
+      hidden: true
+      args: [[],[]]
+      expect: []
+    - name: Другой набор данных 3
+      hidden: true
+      args: [[10],[10]]
+      expect: [0]

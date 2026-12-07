@@ -1,0 +1,33 @@
+id: impulse-srp
+title: "Первый локализатор из отсчётов"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `impulse_srp(channels, predicted)`.**
+
+  Для трёх дорожек и списка пар прогнозируемых целых лагов верните индекс кандидата. Для пары 0−1 и 0−2 вычисляйте прямую корреляцию из входных дорожек. При равенстве оставьте первый угол.
+starter: |
+  def impulse_srp(channels, predicted):
+      pass
+solution: |
+  def impulse_srp(channels, predicted):
+      def at(i, j, lag):
+          return sum(i[n] * j[n-lag] for n in range(max(0, lag), min(len(i), len(j)+lag)))
+      scores = [at(channels[0], channels[1], a) + at(channels[0], channels[2], b)
+                for a, b in predicted]
+      return max(range(len(scores)), key=scores.__getitem__)
+tests:
+  function: impulse_srp
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [[[0,0,0,0,1],[0,0,1,0,0],[0,0,0,0,1]],[[0,2],[2,0],[-2,0]]]
+      expect: 1
+    - name: Другой вход
+      args: [[[1,0],[0,1],[1,0]],[[0,0],[-1,0]]]
+      expect: 1
+    - name: Дополнительная проверка
+      args: [[[0,0],[0,0],[0,0]],[[0,0],[1,1]]]
+      expect: 0
+      hidden: true

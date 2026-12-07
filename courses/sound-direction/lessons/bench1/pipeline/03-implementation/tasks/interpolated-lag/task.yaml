@@ -1,0 +1,35 @@
+id: interpolated-lag
+title: "Интерполяция циклической коррелограммы"
+sandbox: python-browser
+difficulty: 2
+statement: |
+  **Напишите функцию `interpolated_lag(corr, lag)`.**
+
+  Возьмите значение периодического массива corr в дробном лаге lag. Нулевой лаг — индекс 0, отрицательные читаются с конца. Используйте линейную интерполяцию по полу и следующему индексу.
+starter: |
+  def interpolated_lag(corr, lag):
+      pass
+solution: |
+  def interpolated_lag(corr, lag):
+      from math import floor
+      base = floor(lag)
+      part = lag - base
+      return (1 - part) * corr[base % len(corr)] + part * corr[(base + 1) % len(corr)]
+tests:
+  function: interpolated_lag
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [[0,2,4,6],1.5]
+      expect: 3
+    - name: Граничный случай
+      args: [[0,2,4,6],-0.5]
+      expect: 3
+    - name: Дополнительный пример
+      args: [[0,2,4,6],-1]
+      expect: 6
+    - name: Дополнительная проверка
+      args: [[10],3.4]
+      expect: 10
+      hidden: true

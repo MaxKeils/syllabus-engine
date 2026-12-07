@@ -1,0 +1,33 @@
+id: wilson-bounds
+title: "Интервал Уилсона"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `wilson_bounds(successes, total, z)`.**
+
+  Верните [нижняя, верхняя] для 0 <= successes <= total и total > 0. Используйте заданное положительное z.
+starter: |
+  def wilson_bounds(successes, total, z):
+      pass
+solution: |
+  def wilson_bounds(successes, total, z):
+      p = successes / total
+      factor = 1 + z*z/total
+      center = (p + z*z/(2*total)) / factor
+      radius = z*(p*(1-p)/total + z*z/(4*total*total))**.5/factor
+      return [max(0, center-radius), min(1, center+radius)]
+tests:
+  function: wilson_bounds
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [65,72,1.95996398454]
+      expect: [0.8126495420487344,0.9521036800263433]
+    - name: Другой вход
+      args: [0,10,2]
+      expect: [0,0.2857142857142857]
+    - name: Дополнительная проверка
+      args: [10,10,2]
+      expect: [0.7142857142857143,1]
+      hidden: true

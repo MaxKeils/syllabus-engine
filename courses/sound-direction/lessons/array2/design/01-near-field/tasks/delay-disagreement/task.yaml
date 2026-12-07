@@ -1,0 +1,35 @@
+id: delay-disagreement
+title: "Сферический и плоский лаг"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `delay_disagreement(first, second, angle_deg, radius, speed)`.**
+
+  Верните модуль разности лагов в микросекундах для одной пары. Координаты в метрах, угол в градусах, источник на расстоянии radius от начала координат.
+starter: |
+  def delay_disagreement(first, second, angle_deg, radius, speed):
+      pass
+solution: |
+  def delay_disagreement(first, second, angle_deg, radius, speed):
+      from math import cos, sin, radians, dist
+      angle = radians(angle_deg)
+      ux, uy = cos(angle), sin(angle)
+      source = radius * ux, radius * uy
+      exact = dist(source, first) - dist(source, second)
+      projected = (second[0]-first[0])*ux + (second[1]-first[1])*uy
+      return abs(exact-projected) * 1e6 / speed
+tests:
+  function: delay_disagreement
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [[0,0],[0,0.2],0,1,343]
+      expect: 57.73732571007881
+    - name: Другой вход
+      args: [[-0.03,0],[0.03,0],0,1,343]
+      expect: 0
+    - name: Дополнительная проверка
+      args: [[0,0],[0.2,0],90,2,343]
+      expect: 29.081994822676094
+      hidden: true

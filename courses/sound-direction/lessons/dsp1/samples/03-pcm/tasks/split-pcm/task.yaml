@@ -1,0 +1,29 @@
+id: split-pcm
+title: "Разложение PCM по каналам"
+sandbox: python-browser
+difficulty: 1
+statement: |
+  **Напишите функцию `split_pcm(samples, channels)`.**
+
+  Примите уже прочитанный список отсчётов и положительное число каналов. Верните список каналов в исходном порядке. Длина входа кратна числу каналов.
+starter: |
+  def split_pcm(samples, channels):
+      pass
+solution: |
+  def split_pcm(samples, channels):
+      return [samples[channel::channels] for channel in range(channels)]
+tests:
+  function: split_pcm
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [[1,9,2,8,3,7],2]
+      expect: [[1,2,3],[9,8,7]]
+    - name: Граничный случай
+      args: [[1,2,3,4],4]
+      expect: [[1],[2],[3],[4]]
+    - name: Дополнительный пример
+      args: [[],2]
+      expect: [[],[]]
+      hidden: true

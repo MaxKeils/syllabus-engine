@@ -1,0 +1,29 @@
+id: bin-hz
+title: "Частота спектрального бина"
+sandbox: python-browser
+difficulty: 1
+statement: |
+  **Напишите функцию `bin_hz(index, sample_rate, samples)`.**
+
+  По индексу положительного бина, частоте записи и длине кадра верните частоту в герцах.
+starter: |
+  def bin_hz(index, sample_rate, samples):
+      pass
+solution: |
+  def bin_hz(index, sample_rate, samples):
+      return index * sample_rate / samples
+tests:
+  function: bin_hz
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [96,16000,1024]
+      expect: 1500
+    - name: Граничный случай
+      args: [1,16000,1024]
+      expect: 15.625
+    - name: Дополнительный пример
+      args: [0,48000,1536]
+      expect: 0
+      hidden: true

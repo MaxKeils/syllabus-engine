@@ -1,0 +1,32 @@
+id: acceptance
+title: "Приёмка ряда опытов"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `acceptance(errors, source_n, false_alarm_n, no_source_n, min_success, max_false)`.**
+
+  Верните True, если одновременно есть хотя бы один опыт с источником и без, доля успехов среди всех опытов с источником не меньше min_success, а доля ложных выдач без источника не больше max_false. None означает отказ. Хранящиеся ошибки подписаны в градусах, допуск 10° включительно.
+starter: |
+  def acceptance(errors, source_n, false_alarm_n, no_source_n, min_success, max_false):
+      pass
+solution: |
+  def acceptance(errors, source_n, false_alarm_n, no_source_n, min_success, max_false):
+      if source_n <= 0 or no_source_n <= 0 or len(errors) != source_n:
+          return False
+      good = sum(value is not None and abs(value) <= 10 for value in errors)
+      return good / source_n >= min_success and false_alarm_n / no_source_n <= max_false
+tests:
+  function: acceptance
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [[3,9,10,null],4,1,10,0.75,0.1]
+      expect: true
+    - name: Другой вход
+      args: [[3,9,10,null],4,2,10,0.75,0.1]
+      expect: false
+    - name: Дополнительная проверка
+      args: [[0],1,0,0,0.9,0.1]
+      expect: false
+      hidden: true

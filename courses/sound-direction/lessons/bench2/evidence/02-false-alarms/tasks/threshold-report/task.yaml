@@ -1,0 +1,31 @@
+id: threshold-report
+title: "Ошибки детектора источника"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `threshold_report(active, estimates)`.**
+
+  Верните [пропуски, ложные выдачи] для списков active (True/False) и estimates (угол либо None). Списки одинаковой длины.
+starter: |
+  def threshold_report(active, estimates):
+      pass
+solution: |
+  def threshold_report(active, estimates):
+      misses = sum(present and angle is None for present, angle in zip(active, estimates))
+      false = sum(not present and angle is not None for present, angle in zip(active, estimates))
+      return [misses, false]
+tests:
+  function: threshold_report
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [[true,false,true,false],[15,42,null,null]]
+      expect: [1,1]
+    - name: Другой вход
+      args: [[false,true],[null,0]]
+      expect: [0,0]
+    - name: Дополнительная проверка
+      args: [[],[]]
+      expect: [0,0]
+      hidden: true

@@ -1,0 +1,105 @@
+- id: frequency
+  term: "частота"
+  en: "frequency"
+  short: "Число циклов периодического колебания за секунду."
+  introduced_in: dsp1.samples.1
+- id: nyquist
+  term: "частота Найквиста"
+  en: "Nyquist frequency"
+  short: "Половина частоты дискретизации. Ограничивает область однозначного представления частот вещественного сигнала."
+  introduced_in: dsp1.samples.2
+- id: aliasing
+  term: "алиасинг"
+  en: "aliasing"
+  short: "Наложение спектральных копий при дискретизации, из-за которого разные исходные частоты дают одни и те же наблюдения."
+  introduced_in: dsp1.samples.2
+- id: clipping
+  term: "клиппинг"
+  en: "clipping"
+  short: "Обрезание сигнала при выходе за пределы диапазона тракта записи."
+  introduced_in: dsp1.samples.3
+- id: fft
+  term: "быстрое преобразование Фурье"
+  en: "fast Fourier transform"
+  short: "Семейство эффективных алгоритмов вычисления дискретного преобразования Фурье."
+  introduced_in: dsp1.spectrum.1
+- id: leakage
+  term: "спектральная утечка"
+  en: "spectral leakage"
+  short: "Распределение энергии компоненты по соседним частотным бинам при анализе конечного участка сигнала."
+  introduced_in: dsp1.spectrum.2
+- id: snr
+  term: "отношение сигнал/шум"
+  en: "signal-to-noise ratio"
+  short: "Отношение мощности выделенного полезного сигнала к мощности помехи при одинаковых условиях измерения."
+  introduced_in: dsp1.spectrum.3
+- id: azimuth
+  term: "азимут"
+  en: "azimuth"
+  short: "Угол горизонтального направления относительно выбранной оси. В курсе отсчитывается от +x к +y."
+  introduced_in: array1.delays.1
+- id: tdoa
+  term: "разность времени прихода"
+  en: "time difference of arrival"
+  short: "Время прихода сигнала к первому микрофону минус время прихода к второму при указанном порядке пары."
+  introduced_in: array1.delays.1
+- id: aperture
+  term: "апертура"
+  en: "array aperture"
+  short: "Наибольшее расстояние между двумя датчиками матрицы."
+  introduced_in: array1.delays.2
+- id: correlation
+  term: "взаимная корреляция"
+  en: "cross-correlation"
+  short: "Мера сходства двух сигналов при заданном относительном сдвиге."
+  introduced_in: array1.delays.3
+- id: phat
+  term: "фазовое взвешивание PHAT"
+  en: "phase transform"
+  short: "Нормирование взаимного спектра на модуль с сохранением разности фаз."
+  introduced_in: array1.search.1
+- id: srp
+  term: "карта SRP-PHAT"
+  en: "SRP-PHAT map"
+  short: "Значения согласованной суммы корреляций по сетке гипотез о направлении."
+  introduced_in: array1.search.2
+- id: offset
+  term: "межканальная поправка"
+  en: "channel delay offset"
+  short: "Оценка постоянного смещения момента выборки одного канала относительно опорного."
+  introduced_in: bench1.pipeline.2
+- id: mae
+  term: "средняя абсолютная ошибка"
+  en: "mean absolute error"
+  short: "Среднее арифметическое модулей ошибок по указанному набору измерений."
+  introduced_in: bench1.trials.1
+- id: cross-spectrum
+  term: "взаимный спектр"
+  en: "cross-spectrum"
+  short: "Произведение спектра первого сигнала на комплексно-сопряжённый спектр второго. Разность фаз кодирует относительный сдвиг."
+  introduced_in: dsp2.derivation.1
+- id: condition-number
+  term: "число обусловленности"
+  en: "condition number"
+  short: "Для матрицы базисов полный ранг позволяет оценить чувствительность к ошибке лагов по отношению наибольшего сингулярного числа к наименьшему."
+  introduced_in: array2.design.2
+- id: holdout
+  term: "отложенная выборка"
+  en: "held-out data"
+  short: "Записи для финальной проверки с заранее зафиксированными параметрами. Эталоны раскрываются после сохранения прогнозов."
+  introduced_in: bench2.evidence.1
+- id: false-alarm
+  term: "ложная выдача"
+  en: "false alarm"
+  short: "Выдача направления при отсутствии размеченного источника. Долю считают среди проверенных отрицательных блоков."
+  introduced_in: bench2.evidence.2
+- id: paired-bootstrap
+  term: "парный бутстреп"
+  en: "paired bootstrap"
+  short: "Повторная выборка независимых наблюдений с возвращением, внутри каждого наблюдения сохраняются результаты обоих методов."
+  introduced_in: bench2.evidence.3
+- id: clock-drift
+  term: "дрейф тактовой частоты"
+  en: "clock drift"
+  short: "Нарастание межканального временного рассогласования. Наклон остатка в микросекундах за секунду численно равен относительной ошибке в ppm."
+  introduced_in: bench2.hardware.3

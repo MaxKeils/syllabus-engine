@@ -1,0 +1,29 @@
+id: pick-candidate
+title: "Выбор согласованного угла"
+sandbox: python-browser
+difficulty: 2
+statement: |
+  **Напишите функцию `pick_candidate(candidate_scores)`.**
+
+  Каждый элемент candidate_scores — непустой список вкладов пар для одного угла. У кандидатов одинаковое число пар. Верните индекс максимальной суммы, при равенстве — меньший индекс.
+starter: |
+  def pick_candidate(candidate_scores):
+      pass
+solution: |
+  def pick_candidate(candidate_scores):
+      return max(range(len(candidate_scores)), key=lambda i: sum(candidate_scores[i]))
+tests:
+  function: pick_candidate
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [[[0.7,0.5,0.6],[0.9,0.05,0.1]]]
+      expect: 0
+    - name: Граничный случай
+      args: [[[-2,-2],[-1,-1]]]
+      expect: 1
+    - name: Дополнительный пример
+      args: [[[2,-1],[0,1]]]
+      expect: 0
+      hidden: true

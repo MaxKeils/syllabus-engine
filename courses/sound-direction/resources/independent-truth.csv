@@ -1,0 +1,15 @@
+case_id,group,truth_deg,active
+capture-01,no_source,,0
+capture-02,direct,190.47,1
+capture-03,direct,225.87,1
+capture-04,echo,344.04,1
+capture-05,echo,286.47,1
+capture-06,no_source,,0
+capture-07,no_source,,0
+capture-08,direct,265.51,1
+capture-09,echo,189.33,1
+capture-10,direct,255.42,1
+capture-11,direct,333.21,1
+capture-12,direct,82.86,1
+capture-13,direct,126.62,1
+capture-14,echo,291.02,1

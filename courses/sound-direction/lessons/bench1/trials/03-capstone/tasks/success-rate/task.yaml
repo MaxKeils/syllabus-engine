@@ -1,0 +1,32 @@
+id: success-rate
+title: "Доля успешных испытаний"
+sandbox: python-browser
+difficulty: 2
+statement: |
+  **Напишите функцию `success_rate(errors, threshold)`.**
+
+  В списке errors подписанные угловые ошибки в градусах. None означает отказ выдать оценку. Верните долю всех опытов с модулем ошибки не больше threshold. Для пустого списка верните 0.
+starter: |
+  def success_rate(errors, threshold):
+      pass
+solution: |
+  def success_rate(errors, threshold):
+      if not errors:
+          return 0
+      good = sum(error is not None and abs(error) <= threshold for error in errors)
+      return good / len(errors)
+tests:
+  function: success_rate
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [[-2,10,11,null],10]
+      expect: 0.5
+    - name: Граничный случай
+      args: [[],10]
+      expect: 0
+    - name: Дополнительный пример
+      args: [[0,-10,10],10]
+      expect: 1
+      hidden: true

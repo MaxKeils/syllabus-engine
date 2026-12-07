@@ -1,0 +1,34 @@
+id: linear-corr
+title: "Линейная корреляция целиком"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `linear_corr(i, j)`.**
+
+  Верните список сумм i[n]*j[n-lag] для лагов от -(len(j)-1) до len(i)-1. Обе записи ненулевой длины. Отсчёты за границами равны нулю.
+starter: |
+  def linear_corr(i, j):
+      pass
+solution: |
+  def linear_corr(i, j):
+      result = []
+      for lag in range(1 - len(j), len(i)):
+          first = max(0, lag)
+          last = min(len(i), len(j) + lag)
+          result.append(sum(i[n] * j[n - lag] for n in range(first, last)))
+      return result
+tests:
+  function: linear_corr
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [[1,0,0,0],[0,0,0,1]]
+      expect: [1,0,0,0,0,0,0]
+    - name: Другой вход
+      args: [[0,2,0],[3,0]]
+      expect: [0,0,6,0]
+    - name: Дополнительная проверка
+      args: [[1],[2,3]]
+      expect: [3,2]
+      hidden: true

@@ -1,0 +1,31 @@
+id: peak-gap
+title: "Относительный отрыв пика"
+sandbox: python-browser
+difficulty: 2
+statement: |
+  **Напишите функцию `peak_gap(best, alternate, minimum)`.**
+
+  Верните (best - alternate) / (best - minimum). Предполагается best >= alternate >= minimum. Если размах best - minimum равен нулю, верните 0.
+starter: |
+  def peak_gap(best, alternate, minimum):
+      pass
+solution: |
+  def peak_gap(best, alternate, minimum):
+      if best == minimum:
+          return 0
+      return (best - alternate) / (best - minimum)
+tests:
+  function: peak_gap
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [0.8,0.5,0.2]
+      expect: 0.5
+    - name: Граничный случай
+      args: [0.4,0.4,0.4]
+      expect: 0
+    - name: Дополнительный пример
+      args: [6,2,2]
+      expect: 1
+      hidden: true

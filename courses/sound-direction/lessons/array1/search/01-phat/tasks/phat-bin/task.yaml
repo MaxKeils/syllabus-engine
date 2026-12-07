@@ -1,0 +1,31 @@
+id: phat-bin
+title: "Нормирование одного бина"
+sandbox: python-browser
+difficulty: 2
+statement: |
+  **Напишите функцию `phat_bin(real, imag, eps)`.**
+
+  Пара чисел задаёт вещественную и мнимую составляющие взаимного спектра. Разделите обе на максимум модуля и положительного eps. Верните список из двух чисел.
+starter: |
+  def phat_bin(real, imag, eps):
+      pass
+solution: |
+  def phat_bin(real, imag, eps):
+      from math import hypot
+      denominator = max(hypot(real, imag), eps)
+      return [real / denominator, imag / denominator]
+tests:
+  function: phat_bin
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [3,4,0.00001]
+      expect: [0.6,0.8]
+    - name: Граничный случай
+      args: [0,0,0.1]
+      expect: [0,0]
+    - name: Дополнительный пример
+      args: [0.03,-0.04,0.1]
+      expect: [0.3,-0.4]
+      hidden: true

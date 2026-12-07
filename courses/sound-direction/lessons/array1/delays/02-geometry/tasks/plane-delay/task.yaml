@@ -1,0 +1,36 @@
+id: plane-delay
+title: "Лаг плоской волны"
+sandbox: python-browser
+difficulty: 2
+statement: |
+  **Напишите функцию `plane_delay(first, second, angle_deg, c)`.**
+
+  Верните прогноз лага в секундах. Угол задан в градусах, координаты в метрах, c в м/с. Сохраняйте порядок базы от first к second.
+starter: |
+  def plane_delay(first, second, angle_deg, c):
+      pass
+solution: |
+  def plane_delay(first, second, angle_deg, c):
+      from math import cos, radians, sin
+      angle = radians(angle_deg)
+      x = second[0] - first[0]
+      y = second[1] - first[1]
+      return (x * cos(angle) + y * sin(angle)) / c
+tests:
+  function: plane_delay
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Основной пример
+      args: [[0,0],[0.06,0],0,343]
+      expect: 0.0001749271137026239
+    - name: Граничный случай
+      args: [[0,0],[0,0.06],330,343]
+      expect: -0.00008746355685131195
+    - name: Дополнительный пример
+      args: [[0.06,0],[0,0],0,343]
+      expect: -0.0001749271137026239
+    - name: Дополнительная проверка
+      args: [[0,0],[0.06,0],90,343]
+      expect: 0
+      hidden: true

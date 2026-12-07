@@ -1,0 +1,29 @@
+id: two-point-drift
+title: "Дрейф по двум отметкам"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `two_point_drift(t1, r1, t2, r2)`.**
+
+  Верните наклон остатка между t1 и t2 в ppm. Времена в секундах t2 > t1, остатки в микросекундах.
+starter: |
+  def two_point_drift(t1, r1, t2, r2):
+      pass
+solution: |
+  def two_point_drift(t1, r1, t2, r2):
+      return (r2-r1)/(t2-t1)
+tests:
+  function: two_point_drift
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [0,4,2,44]
+      expect: 20
+    - name: Другой вход
+      args: [2,7,4,7]
+      expect: 0
+    - name: Дополнительная проверка
+      args: [1,20,3,-20]
+      expect: -20
+      hidden: true

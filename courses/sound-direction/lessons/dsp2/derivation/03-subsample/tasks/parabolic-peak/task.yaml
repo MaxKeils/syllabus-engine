@@ -1,0 +1,33 @@
+id: parabolic-peak
+title: "Уточнение пика"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `parabolic_peak(left, center, right)`.**
+
+  Верните смещение вершины при отрицательной второй разности и |p|<=1. В остальных случаях верните 0.
+starter: |
+  def parabolic_peak(left, center, right):
+      pass
+solution: |
+  def parabolic_peak(left, center, right):
+      curvature = left - 2 * center + right
+      if curvature >= 0:
+          return 0
+      offset = (left - right) / (2 * curvature)
+      return offset if abs(offset) <= 1 else 0
+tests:
+  function: parabolic_peak
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [0.75,1,0.95]
+      expect: 0.3333333333333333
+    - name: Другой вход
+      args: [0.2,1,0.2]
+      expect: 0
+    - name: Дополнительная проверка
+      args: [1,0,1]
+      expect: 0
+      hidden: true

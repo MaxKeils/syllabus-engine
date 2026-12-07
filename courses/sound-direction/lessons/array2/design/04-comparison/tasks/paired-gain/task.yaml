@@ -1,0 +1,29 @@
+id: paired-gain
+title: "Попарный выигрыш успешности"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `paired_gain(first, second)`.**
+
+  Для одинаковых непустых списков из 0/1 верните долю успехов first минус долю успехов second. 0 включает промах и отказ на блоке с источником.
+starter: |
+  def paired_gain(first, second):
+      pass
+solution: |
+  def paired_gain(first, second):
+      return sum(a-b for a,b in zip(first,second)) / len(first)
+tests:
+  function: paired_gain
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [[1,1,0,1],[1,0,0,1]]
+      expect: 0.25
+    - name: Другой вход
+      args: [[0,1],[1,1]]
+      expect: -0.5
+    - name: Дополнительная проверка
+      args: [[1],[1]]
+      expect: 0
+      hidden: true

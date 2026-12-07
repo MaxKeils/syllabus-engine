@@ -1,0 +1,33 @@
+id: local-bearing
+title: "Азимут из мировых координат"
+sandbox: python-browser
+difficulty: 3
+statement: |
+  **Напишите функцию `local_bearing(array, source, yaw)`.**
+
+  В плоскости центр array, источник source, yaw — угол локальной оси +x в мировых координатах в градусах. Верните локальный азимут [0,360) или None, если источник совпадает с центром.
+starter: |
+  def local_bearing(array, source, yaw):
+      pass
+solution: |
+  def local_bearing(array, source, yaw):
+      from math import atan2, degrees
+      dx, dy = source[0]-array[0], source[1]-array[1]
+      if dx == 0 and dy == 0:
+          return None
+      return (degrees(atan2(dy, dx)) - yaw) % 360
+tests:
+  function: local_bearing
+  no_mutate: true
+  tol: 0.000001
+  calls:
+    - name: Контрольный пример
+      args: [[1,2],[1,3],90]
+      expect: 0
+    - name: Другой вход
+      args: [[0,0],[1,0],90]
+      expect: 270
+    - name: Дополнительная проверка
+      args: [[0,0],[0,0],33]
+      expect: null
+      hidden: true
