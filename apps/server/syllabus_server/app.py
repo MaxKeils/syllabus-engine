@@ -7,12 +7,13 @@ import logging
 import logging.handlers
 import sqlite3
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import claude, grader
+from . import ai, claude, grader
 from .db import PerThread, connect, db_file, migrate, transaction
 from .program import check_context, lesson_material, load_package, load_program, topic_ids
 from .settings import PackageError, active_package, current_package, data_dir, db_path, installed_packages, package_dir, use_package
@@ -56,6 +57,19 @@ def _logger() -> logging.Logger:
         log.addHandler(handler)
         log.setLevel(logging.INFO)
     return log
+
+
+def _require_local_origin(request: Request) -> None:
+    """Reject browser writes from other sites, including DNS aliases of loopback."""
+    origin = request.headers.get("origin")
+    if origin is not None:
+        try:
+            source = urlsplit(origin)
+        except ValueError as exc:
+            raise HTTPException(403, "Недопустимый источник запроса.") from exc
+        if (source.hostname not in ai.LOOPBACK_HOSTS or source.netloc != request.url.netloc
+                or source.scheme != request.url.scheme):
+            raise HTTPException(403, "Настройки ИИ доступны только из локального приложения.")
 
 
 def create_app(conn: "sqlite3.Connection | None" = None) -> FastAPI:
@@ -143,20 +157,40 @@ def create_app(conn: "sqlite3.Connection | None" = None) -> FastAPI:
                 _current.reset(token)
         return out
 
-    # Warm the Claude check (and read the subscription limits) in the background,
-    # so the first page load does not wait for `claude --version`.
-    def warm() -> None:
-        if claude.status()["installed"] and (os.environ.get("SYLLABUS_NO_LIMITS_PROBE") or os.environ.get("FORGE_NO_LIMITS_PROBE")) != "1":
-            claude.refresh_limits()
-    threading.Thread(target=warm, daemon=True).start()
+    @app.get("/api/ai/settings")
+    def ai_settings() -> dict:
+        try:
+            return ai.public_settings(ai.load_settings())
+        except ai.ProviderError as exc:
+            raise HTTPException(503, str(exc)) from exc
+
+    @app.put("/api/ai/settings")
+    def set_ai_settings(body: ai.SettingsUpdate, request: Request) -> dict:
+        _require_local_origin(request)
+        try:
+            return ai.public_settings(ai.save_settings(body))
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        except ai.ProviderError as exc:
+            raise HTTPException(503, str(exc)) from exc
+
+    @app.post("/api/ai/test")
+    def test_ai_connection(request: Request) -> dict:
+        _require_local_origin(request)
+        try:
+            grader.grade("Сколько будет два плюс два?", ["Названо число четыре."], [], "Четыре.", timeout=45)
+        except grader.GraderUnavailable as exc:
+            raise HTTPException(503, str(exc)) from exc
+        return {"ok": True}
 
     @app.get("/api/claude/status")
     def claude_status() -> dict:
         return claude.status()
 
     @app.post("/api/claude/limits/refresh")
-    def claude_limits_refresh() -> dict:
+    def claude_limits_refresh(request: Request) -> dict:
         """Re-read limits with a tiny call, unless they are under 5 minutes old."""
+        _require_local_origin(request)
         if claude.status()["installed"]:
             claude.refresh_limits()
         return claude.status()

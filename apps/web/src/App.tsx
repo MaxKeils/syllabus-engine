@@ -1,13 +1,14 @@
 import { ExamLock } from "./content/reference";
 import { Reference } from "./pages/Reference";
 import { NavLink, Navigate, Route, Routes, Link } from "react-router-dom";
-import { LoaderCircle, Moon, RefreshCw, Sun } from "lucide-react";
+import { Moon, Sparkles, Sun } from "lucide-react";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { load, store } from "./persist";
 import { AppProvider, useApp } from "./state";
-import { api, type Catalog as CatalogData, type LimitWindow } from "./api";
+import { api, type Catalog as CatalogData } from "./api";
 import { RESERVED, setCurrentPackage, to } from "./current";
+import { AISettingsPage } from "./pages/AISettings";
 import { Catalog } from "./pages/Catalog";
 import { Home } from "./pages/Home";
 import { Learn } from "./pages/Learn";
@@ -15,59 +16,14 @@ import { Reader, SectionTest } from "./pages/Reader";
 import { Record } from "./pages/Record";
 import { TermDrawer } from "./components/Drawers";
 
-const limColor = (used: number) => (used >= 0.9 ? "var(--bad)" : used >= 0.7 ? "var(--amber)" : "var(--green)");
-
-function resetText(w: LimitWindow, week: boolean): string {
-  if (!w.resets_at) return "";
-  const ms = w.resets_at * 1000 - Date.now();
-  if (ms <= 0) return "Уже сбросился";
-  const h = Math.floor(ms / 3_600_000), m = Math.round((ms % 3_600_000) / 60_000);
-  if (!week || h < 24) return `Сброс через ${h ? `${h} ч ` : ""}${m} мин`;
-  const d = new Date(w.resets_at * 1000);
-  return `Сброс ${d.toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "long" })}, ${d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}`;
-}
-
-function LimitRow({ label, w, week }: { label: string; w: LimitWindow | null; week: boolean }) {
-  if (!w) return null;
-  const pct = Math.round(w.used * 100);
-  return (
-    <div className="lim">
-      <div className="lim-row"><span>{label}</span><span className="tnum">{pct}%</span></div>
-      <div className="lim-bar"><b style={{ width: `${Math.min(100, pct)}%`, background: limColor(w.used) }} /></div>
-      <div className="lim-reset">{resetText(w, week)}</div>
-    </div>
-  );
-}
-
-function ago(ts: number): string {
-  const min = Math.round((Date.now() / 1000 - ts) / 60);
-  return min < 1 ? "только что" : `${min} мин назад`;
-}
-
 function TopBar() {
-  const { claude, setClaude } = useApp();
+  const { modelSettings } = useApp();
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
-  const [pop, setPop] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const lim = claude?.limits ?? null;
-  const popRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!pop) return;
-    const away = (e: PointerEvent) => { if (!popRef.current?.contains(e.target as Node)) setPop(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setPop(false); };
-    document.addEventListener("pointerdown", away);
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
-  }, [pop]);
-  const refresh = () => { setBusy(true); api.refreshLimits().then(setClaude).catch(() => {}).finally(() => setBusy(false)); };
-  const open = () => { const next = !pop; setPop(next); if (next && claude?.installed) refresh(); };
   const toggle = () => {
     const next = !dark; setDark(next);
     document.documentElement.dataset.theme = next ? "dark" : "light";
     try { localStorage.setItem("theme", next ? "dark" : "light"); } catch { /* storage unavailable */ }
   };
-  const title = !claude ? "Проверяю Claude…" : !claude.installed ? "Claude Code не найден — платформа работает, развёрнутые ответы недоступны."
-    : lim ? `Лимиты Claude: 5 часов — ${Math.round((lim.five_hour?.used ?? 0) * 100)}%, неделя — ${Math.round((lim.seven_day?.used ?? 0) * 100)}%` : `Claude Code ${claude.version ?? ""} найден`;
   return (
     <header className="top"><div className="wrap">
       <Link className="brand" to="/" aria-label="Syllabus Engine — главная">
@@ -81,20 +37,9 @@ function TopBar() {
         <NavLink to={to("/record")}>Зачётка</NavLink>
       </nav>
       <div className="top-right">
-        <div style={{ position: "relative" }} ref={popRef}>
-          <button className={`claude${claude?.installed ? " on" : ""}`} onClick={open} aria-expanded={pop} title={title}><span className="dot" /><span className="lbl">{!claude ? "Claude…" : claude.installed ? "Claude" : "Claude не найден"}</span>
-            {lim && <span className="mini" aria-hidden="true">{[lim.five_hour, lim.seven_day].map((w, i) => <i key={i}><b style={{ width: `${Math.min(100, Math.round((w?.used ?? 0) * 100))}%`, background: limColor(w?.used ?? 0) }} /></i>)}</span>}</button>
-          {pop && (
-            <div className="claude-pop" role="dialog">
-              {claude?.installed ? (<><b>Claude Code найден{claude.version ? ` · ${claude.version}` : ""}</b><p>Проверяет развёрнутые ответы и проводит устные экзамены. Нужно быть залогиненным в Claude Code: команда <code>claude</code> в терминале не должна просить входа.</p>
-                {lim ? (<><LimitRow label="Лимит на 5 часов" w={lim.five_hour} week={false} /><LimitRow label="Лимит на неделю" w={lim.seven_day} week={true} /></>)
-                  : <p>{busy ? "Узнаю лимиты подписки…" : "Лимиты подписки пока неизвестны."}</p>}
-                <div className="lim-foot"><span>{lim ? `Обновлено ${ago(lim.updated_at)}` : ""}</span>
-                  <button onClick={refresh} disabled={busy}>{busy ? <LoaderCircle size={13} className="spin" /> : <RefreshCw size={13} />}Обновить</button></div></>)
-                : (<><b>Claude не найден</b><p>Курс полностью проходится без него: теория, тесты, контрольные, заметки и прогресс работают. Без Claude недоступны только развёрнутые ответы и устные экзамены — они не блокируют прохождение.</p><p>Чтобы подключить преподавателя: установите Claude Code (<code>npm install -g @anthropic-ai/claude-code</code>), выполните <code>claude</code> и войдите в свой аккаунт, — платформа заметит это сама в течение полуминуты, перезапускать ничего не нужно.</p></>)}
-            </div>
-          )}
-        </div>
+        <NavLink className={modelSettings?.ready ? "ai-link ready" : "ai-link"} to="/settings/ai" aria-label="ИИ-модель">
+          <Sparkles size={16} aria-hidden="true" /><span className="lbl">ИИ-модель</span>
+        </NavLink>
         <button className="icon-btn" onClick={toggle} aria-label="Сменить тему">{dark ? <Sun size={17} /> : <Moon size={17} />}</button>
       </div>
     </div></header>
@@ -124,7 +69,7 @@ function Guard({ children }: { children: ReactNode }) {
 function RememberPlace() {
   const loc = useLocation();
   useEffect(() => {
-    if (loc.pathname !== "/") store("last-place", loc.pathname + loc.search, true);
+    if (loc.pathname !== "/" && loc.pathname !== "/settings/ai") store("last-place", loc.pathname + loc.search, true);
   }, [loc.pathname, loc.search]);
   return null;
 }
@@ -194,6 +139,7 @@ function useOtherExam(pkg: string): { package: string; section: string } | null 
 }
 
 export function App({ catalog, pkg }: { catalog: CatalogData; pkg: string }) {
+  const { pathname } = useLocation();
   const known = catalog.packages.some((p) => p.id === pkg);
   const other = useOtherExam(pkg);
   const otherTitle = other ? catalog.packages.find((p) => p.id === other.package)?.title ?? other.package : "";
@@ -202,8 +148,9 @@ export function App({ catalog, pkg }: { catalog: CatalogData; pkg: string }) {
       <RememberPlace />
       <StudyClock />
       <TopBar />
-      {other ? <ExamLock sectionId={other.section} title={`Идёт контрольная в «${otherTitle}»`} href={`/${other.package}/test/${other.section}`} /> : <Guard><Routes>
+      {other && pathname !== "/settings/ai" ? <ExamLock sectionId={other.section} title={`Идёт контрольная в «${otherTitle}»`} href={`/${other.package}/test/${other.section}`} /> : <Guard><Routes>
         <Route path="/" element={<Front catalog={catalog} />} />
+        <Route path="/settings/ai" element={<AISettingsPage />} />
         {["learn/*", "test/*", "record", "trainer", "reference"].map((p) => <Route key={p} path={`/${p}`} element={<Legacy pkg={catalog.default} />} />)}
         <Route path="/:pkg/*" element={known ? (
           <Routes>
