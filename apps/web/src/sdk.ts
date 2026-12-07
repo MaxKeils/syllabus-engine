@@ -68,16 +68,16 @@ export type TeacherRequest = {
 };
 
 /**
- * The teacher (Claude) checks the learner's work by the rubric — the same check as a written answer:
- * met / partly / missing per point, a short comment, no ready answer. Rejects when Claude is not available;
+ * The selected model checks the learner's work by the rubric, as for a written answer:
+ * met / partly / missing per point, a short comment, no ready answer. Rejects when the teacher is unavailable;
  * show that politely and do not block the learner (see `useTeacher`).
  */
 export function askTeacher(exerciseId: string, req: TeacherRequest): Promise<Grade> {
   return api.grade({ scope: pageScope(), item_id: exerciseId, question: req.question, rubric: req.rubric, wrong_answers: req.wrongAnswers ?? [], answer: req.answer, confidence: null });
 }
 
-/** Whether the teacher can check right now (Claude Code installed). */
+/** Whether the selected provider is configured. */
 export function useTeacher(): { available: boolean } {
-  const { claude } = useApp();
-  return { available: !!claude?.installed };
+  const { modelSettings } = useApp();
+  return { available: modelSettings?.ready ?? false };
 }

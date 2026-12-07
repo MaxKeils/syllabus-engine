@@ -3,9 +3,8 @@
 Double-click → the server starts on the course's own local port and the course opens in the learner's
 default browser (Chrome, Edge, Firefox…). Running it again while it works just opens the course again.
 The app stops by itself a few minutes after the last course tab is closed: open pages poll the server
-(`/api/claude`) every 30–60 seconds, background tabs at least once a minute.
-Learner data lives in %LOCALAPPDATA%/SyllabusEngine. The AI teacher works only if Claude Code is installed
-and logged in; without it the course runs without written-answer checks, as in development.
+(`/api/ai/settings`) every 30 seconds. Learner data and model settings live in %LOCALAPPDATA%/SyllabusEngine.
+The AI teacher uses the provider selected in the model settings.
 """
 from __future__ import annotations
 

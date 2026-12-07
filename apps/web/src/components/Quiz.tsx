@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type TextareaHTMLAttributes } from "react";
 import { CheckCircle2, CircleAlert, Flag, LoaderCircle, MessageSquareText, Play, RotateCcw } from "lucide-react";
+import { Link } from "react-router-dom";
 import { api } from "../api";
 import { useApp } from "../state";
 import type { Question, QuizData } from "../content/registry";
@@ -34,8 +35,7 @@ function AutoTextarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
 
 /**
  * Topic test or section test. Auto-graded questions are checked here. Written answers go to the teacher
- * (Claude) right after «Сдать»; with Claude installed the test counts as passed only when every written
- * answer is accepted. Without Claude written questions are unavailable and never block progress.
+ * right after «Сдать». Written answers count toward passing when a teacher is available.
  *
  * `exam` — a section test, stricter: it starts with a button and a warning, the topics are out of reach
  * while it runs, it is finished through a confirmation window (unanswered questions are named), and
@@ -43,8 +43,8 @@ function AutoTextarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
  */
 export type ExamPhase = "intro" | "progress" | "result";
 export function Quiz({ scope, data, onPassed, exam = false, onPhase }: { scope: string; data: QuizData; onPassed?: () => void; exam?: boolean; onPhase?: (p: ExamPhase) => void }) {
-  const { claude, refreshClaude } = useApp();
-  const teacher = !!claude?.installed;
+  const { modelSettings, modelError, refreshModel } = useApp();
+  const teacher = modelSettings?.ready ?? false;
   const pass = data.pass ?? 0.85;
   const [st, setSt] = useState<Saved>(() => fresh(data));
   const [loaded, setLoaded] = useState(false);
@@ -138,10 +138,10 @@ export function Quiz({ scope, data, onPassed, exam = false, onPhase }: { scope: 
       const next = { ...stRef.current, grades: { ...stRef.current.grades, [q.id]: g } };
       const allOk = open.every((o) => !String(next.answers[o.id] ?? "").trim() || next.grades[o.id]?.verdict === "pass");
       commit(next, score >= pass && allOk);
-      refreshClaude(); // the check spent some of the subscription: show fresh limits
+      refreshModel();
     } catch (e) {
       setGradeErr((x) => ({ ...x, [q.id]: e instanceof Error ? e.message : "Преподаватель недоступен" }));
-      refreshClaude();
+      refreshModel();
     } finally {
       setGrading((g) => ({ ...g, [q.id]: false }));
     }
@@ -300,14 +300,14 @@ export function Quiz({ scope, data, onPassed, exam = false, onPhase }: { scope: 
                 })}
               </div>
             ) : q.type === "open" ? (
-              !claude ? (
-                <div className="grading"><LoaderCircle size={18} />Проверяю, установлен ли Claude…</div>
+              !modelSettings && !modelError ? (
+                <div className="grading"><LoaderCircle size={18} />Проверяем доступность ИИ-преподавателя…</div>
               ) : teacher || written(q.id) ? (
                 <AutoTextarea value={(a as string) ?? ""} disabled={(st.done && !canRevise) || locked || busy || !teacher}
                   placeholder="Ответьте своими словами — ответ сразу проверит преподаватель"
                   onChange={(e) => edit({ answers: { ...st.answers, [q.id]: e.target.value } })} />
               ) : (
-                <div className="needs-claude"><b>Нужен Claude.</b> Этот вопрос проверяет преподаватель Claude. Установите Claude Code на компьютер и войдите в него — вопрос станет доступен. На прохождение проверки он не влияет.</div>
+                <div className="needs-claude">Для развёрнутого ответа <Link to="/settings/ai">подключите ИИ-модель</Link>. Пока преподаватель недоступен, этот вопрос не влияет на прохождение.</div>
               )
             ) : perm.map((i) => {
               const chosen = q.type === "single" ? a === i : ((a as number[]) ?? []).includes(i);
