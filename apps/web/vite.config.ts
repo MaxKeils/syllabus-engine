@@ -106,6 +106,6 @@ export default defineConfig({
     port: Number(env("WEB_PORT") ?? 5173),
     strictPort: true,
     fs: { allow: [repoRoot] },
-    proxy: { "/api": `http://127.0.0.1:${env("API_PORT") ?? 8765}` },
+    proxy: { "/api": { target: `http://127.0.0.1:${env("API_PORT") ?? 8765}`, changeOrigin: false } },
   },
 });

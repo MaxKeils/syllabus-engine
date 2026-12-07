@@ -1,15 +1,15 @@
-"""Teacher check of written answers via the locally installed Claude Code (`claude -p`).
-
-The learner's own `claude` login is used; the platform never reads credentials.
-Model: $SYLLABUS_GRADER_MODEL (or $FORGE_GRADER_MODEL), default "sonnet".
-"""
+"""Teacher check of written answers using the selected model provider."""
 from __future__ import annotations
 
 import difflib
 import json
 import os
 import subprocess
+from typing import Literal
 
+from pydantic import BaseModel, ValidationError
+
+from . import ai
 from .claude import find_exe, run_stream
 
 SYSTEM = """Ты — строгий, но справедливый преподаватель курса {course}. Ты проверяешь развёрнутый ответ ученика по рубрике.
@@ -72,6 +72,21 @@ class GraderUnavailable(RuntimeError):
     pass
 
 
+class CriterionResult(BaseModel):
+    criterion: str
+    status: Literal["met", "partial", "missing"]
+    quote: str
+
+
+class GradeResult(BaseModel):
+    verdict: Literal["pass", "revise"]
+    criteria: list[CriterionResult]
+    feedback: str
+    fixes: str
+    misconception: str | None = None
+    content_issue: str | None = None
+
+
 def describe_context(ctx: dict | None) -> str:
     """Where the question lives (program.check_context): the teacher matches its demands to this level."""
     if not ctx:
@@ -119,13 +134,33 @@ def system_prompt(course: str = "", role: str = "", style: str = "") -> str:
 
 def grade(question: str, rubric: list[str], wrong_answers: list[str], answer: str, attempt: int = 1, timeout: int = 150,
           course: str = "", role: str = "", style: str = "", history: list[dict] | None = None, context: dict | None = None) -> dict:
+    system = system_prompt(course, role, style)
+    prompt = build_prompt(question, rubric, wrong_answers, answer, attempt, history, context)
+    try:
+        settings = ai.load_settings()
+        if settings.provider == "claude":
+            result = _claude_grade(system, prompt, timeout)
+        else:
+            system += "\nВерни только JSON-объект согласно схеме, без пояснений.\n" + json.dumps(SCHEMA, ensure_ascii=False)
+            raw = ai.complete(settings, system, prompt, timeout).strip()
+            if raw.startswith("```") and raw.endswith("```"):
+                raw = raw.partition("\n")[2][:-3].strip()
+            result = json.loads(raw)
+        return GradeResult.model_validate(result).model_dump()
+    except ai.ProviderError as exc:
+        raise GraderUnavailable(str(exc)) from exc
+    except (json.JSONDecodeError, ValidationError) as exc:
+        raise GraderUnavailable("Модель вернула ответ в формате, который нельзя использовать для оценки.") from exc
+
+
+def _claude_grade(system: str, prompt: str, timeout: int) -> dict:
     if not find_exe():
         raise GraderUnavailable("Claude Code не найден")
-    # stream-json so that every check also refreshes the subscription limits shown in the top bar
+    # Stream JSON to refresh the subscription limits shown in the model settings.
     args = ["--json-schema", json.dumps(SCHEMA, ensure_ascii=False), "--tools", "", "--model", os.environ.get("SYLLABUS_GRADER_MODEL") or os.environ.get("FORGE_GRADER_MODEL") or "sonnet",
-            "--no-session-persistence", "--strict-mcp-config", "--system-prompt", system_prompt(course, role, style)]
+            "--no-session-persistence", "--strict-mcp-config", "--system-prompt", system]
     try:
-        out = run_stream(args, build_prompt(question, rubric, wrong_answers, answer, attempt, history, context), timeout)
+        out = run_stream(args, prompt, timeout)
     except subprocess.TimeoutExpired as e:
         raise GraderUnavailable("Преподаватель не ответил вовремя") from e
     except OSError as e:

@@ -1,6 +1,6 @@
 import { setFreeOrder } from "./content/order";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { api, type Package, type ClaudeStatus, type Course, type Discipline, type Program, type Progress, type Section, type Topic } from "./api";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { api, type AISettings, type Package, type Course, type Discipline, type Program, type Progress, type Section, type Topic } from "./api";
 
 export type TopicPlace = { course: Course; discipline: Discipline; section: Section; topic: Topic; index: number };
 
@@ -8,9 +8,10 @@ type Ctx = {
   program: Program | null;
   pkg: Package | null;
   progress: Progress;
-  claude: ClaudeStatus | null;
-  refreshClaude: () => void;
-  setClaude: (s: ClaudeStatus) => void;
+  modelSettings: AISettings | null;
+  modelError: string | null;
+  refreshModel: () => void;
+  setModel: (settings: AISettings) => void;
   error: string | null;
   refreshProgress: () => Promise<void>;
   place: (topicId: string) => TopicPlace | null;
@@ -25,7 +26,9 @@ const AppCtx = createContext<Ctx | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [program, setProgram] = useState<Program | null>(null);
   const [progress, setProgress] = useState<Progress>({});
-  const [claude, setClaude] = useState<ClaudeStatus | null>(null);
+  const [modelSettings, setModelSettings] = useState<AISettings | null>(null);
+  const [modelError, setModelError] = useState<string | null>(null);
+  const modelRequest = useRef(0);
   const [pkg, setPkg] = useState<Package | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [termId, setTermId] = useState<string | null>(null);
@@ -45,19 +48,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
     refreshProgress().catch(() => {});
   }, [refreshProgress]);
 
-  // Claude may be installed or logged in while the platform is open: re-check every 30 s while it is
-  // missing and whenever the window regains focus — no restart needed.
-  const refreshClaude = useCallback(() => { api.claude().then(setClaude).catch(() => {}); }, []);
+  const setModel = useCallback((settings: AISettings) => {
+    modelRequest.current += 1;
+    setModelSettings(settings);
+    setModelError(null);
+  }, []);
+  const refreshModel = useCallback(() => {
+    const request = ++modelRequest.current;
+    api.modelSettings().then((settings) => {
+      if (request === modelRequest.current) setModel(settings);
+    }).catch((e) => {
+      if (request === modelRequest.current) setModelError(e instanceof Error ? e.message : "Не удалось загрузить настройки ИИ.");
+    });
+  }, [setModel]);
   useEffect(() => {
-    refreshClaude();
-    window.addEventListener("focus", refreshClaude);
-    return () => window.removeEventListener("focus", refreshClaude);
-  }, [refreshClaude]);
-  useEffect(() => {
-    // While Claude is installed, a slower poll picks up limits updated by teacher checks.
-    const t = window.setInterval(refreshClaude, claude?.installed ? 60_000 : 30_000);
-    return () => window.clearInterval(t);
-  }, [claude?.installed, refreshClaude]);
+    refreshModel();
+    window.addEventListener("focus", refreshModel);
+    const timer = window.setInterval(refreshModel, 30_000);
+    return () => {
+      window.removeEventListener("focus", refreshModel);
+      window.clearInterval(timer);
+    };
+  }, [refreshModel]);
 
   const index = useMemo(() => {
     const m = new Map<string, TopicPlace>();
@@ -68,7 +80,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [program]);
 
   const value: Ctx = {
-    program, pkg, progress, claude, refreshClaude, setClaude, error, refreshProgress,
+    program, pkg, progress, modelSettings, modelError, refreshModel, setModel, error, refreshProgress,
     place: (id) => index.m.get(id) ?? null,
     allTopics: index.all,
     openTerm: setTermId, termId, closeTerm: () => setTermId(null),

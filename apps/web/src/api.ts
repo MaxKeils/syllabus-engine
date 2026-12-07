@@ -26,6 +26,12 @@ export type Progress = Record<string, { status: "started" | "done"; page: number
 export type LimitWindow = { used: number; resets_at: number | null; status: string | null };
 export type ClaudeLimits = { five_hour: LimitWindow | null; seven_day: LimitWindow | null; updated_at: number };
 export type ClaudeStatus = { installed: boolean; version: string | null; limits: ClaudeLimits | null };
+export type AIProvider = "claude" | "codex" | "api";
+export type AISettings = {
+  provider: AIProvider; base_url: string; model: string; has_api_key: boolean;
+  available: Record<AIProvider, boolean>; ready: boolean; claude: ClaudeStatus | null;
+};
+export type AISettingsUpdate = { provider: AIProvider; base_url?: string; model?: string; api_key?: string };
 export type Attempt = { scope: string; item_id: string; kind: "single" | "multi" | "open" | "fields" | "code" | "exercise"; answer: unknown; correct?: boolean | null; confidence?: number | null; seconds?: number | null };
 export type Note = { id: number; topic_id: string | null; term_id: string | null; text: string; created_at: string };
 export type Grade = { verdict: "pass" | "revise"; feedback: string; fixes?: string; misconception?: string | null; attempt: number };
@@ -59,7 +65,9 @@ export const api = {
   progress: () => call<Progress>("GET", "/api/progress"),
   setProgress: (topicId: string, status: "started" | "done", page: number, seconds: number) =>
     call("PUT", `/api/progress/${encodeURIComponent(topicId)}`, { status, page, seconds }),
-  claude: () => call<ClaudeStatus>("GET", "/api/claude/status"),
+  modelSettings: () => call<AISettings>("GET", "/api/ai/settings"),
+  saveModelSettings: (settings: AISettingsUpdate) => call<AISettings>("PUT", "/api/ai/settings", settings),
+  testModel: () => call<{ ok: boolean }>("POST", "/api/ai/test"),
   /** section tests with an attempt in progress, in every installed package */
   activeExams: () => call<{ package: string; section: string }[]>("GET", "/api/exams/active"),
   refreshLimits: () => call<ClaudeStatus>("POST", "/api/claude/limits/refresh"),
